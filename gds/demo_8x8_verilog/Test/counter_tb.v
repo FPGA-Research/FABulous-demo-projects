@@ -2,7 +2,7 @@
 `timescale 1ps / 1ps
 `default_nettype none
 
-module sequential_12bit_en_tb ();
+module counter_tb ();
     wire [11:0] I_top    ;
     wire [11:0] T_top    ;
     reg  [11:0] O_top = 0;
@@ -19,7 +19,6 @@ module sequential_12bit_en_tb ();
     reg         s_data              = 1'b0 ;
     reg         config_done         = 1'b0 ;
 
-    // Instantiate both the fabric and the reference DUT
     eFPGA_top top_i (
         .I_top          (I_top          ),
         .T_top          (T_top          ),
@@ -38,15 +37,24 @@ module sequential_12bit_en_tb ();
     );
 
 
-    wire [11:0] I_top_gold, oeb_gold, T_top_gold;
-    sequential_12bit_en dut_i (
-        .clk   (CLK       ),
-        .io_out(I_top_gold),
-        .io_oeb(oeb_gold  ),
-        .io_in (O_top     )
-    );
+    wire       rst        = O_top[11];
+    wire       en         = O_top[10];
+    reg  [9:0] count_gold = 0;
 
-    assign T_top_gold = ~oeb_gold;
+    always @(posedge CLK)
+        if (en)
+            if (rst) count_gold <= 0;
+            else count_gold <= count_gold + 1'b1;
+
+    wire [ 9:0] count;
+    wire [11:0] T_top_gold = 12'h3FF;
+
+    genvar b;
+    generate
+        for (b = 0; b < 10; b = b + 1) begin : gen_count
+            assign count[b] = I_top[9-b];
+        end
+    endgenerate
 
     localparam integer       MAX_BITBYTES               = 16384;
     reg                [7:0] bitstream   [MAX_BITBYTES]        ;
@@ -71,7 +79,7 @@ module sequential_12bit_en_tb ();
 
         if ($value$plusargs("output_waveform=%s", output_waveform_arg)) begin
             $dumpfile(output_waveform_arg);
-            $dumpvars(0, sequential_12bit_en_tb);
+            $dumpvars(0, counter_tb);
             $display("Output waveform set to %s", output_waveform_arg);
         end
 
@@ -106,15 +114,15 @@ module sequential_12bit_en_tb ();
         repeat (100) @(posedge CLK);
         @(negedge CLK);
         // Enable and reset the counter
-        O_top = 12'd3;
+        O_top = 12'hC00;
         repeat (5) @(negedge CLK);
         // Deassert reset while keeping the counter enabled
-        O_top = 12'd2;
+        O_top = 12'h400;
         for (i = 0; i < 100; i = i + 1) begin
             @(negedge CLK);
-            $display("fabric(I_top) = 0x%X gold = 0x%X, fabric(T_top) = 0x%X gold = 0x%X", I_top,
-                I_top_gold, T_top, T_top_gold);
-            if (I_top !== I_top_gold) have_errors = 1'b1;
+            $display("fabric(count) = 0x%X gold = 0x%X, fabric(T_top) = 0x%X gold = 0x%X", count,
+                count_gold, T_top, T_top_gold);
+            if (count !== count_gold) have_errors = 1'b1;
             if (T_top !== T_top_gold) have_errors = 1'b1;
         end
 
