@@ -17,6 +17,7 @@ The demos are also used for testing FABulous.
 | `2.0/ref/` | FABulous 2.0 reference outputs for regression diffing (compiled with beta 4) |
 | `2.2/ref/` | FABulous 2.2.0 reference outputs for regression diffing |
 | `2.2/feature/` | Feature references (DSP supertile): diff + simulate a design on every DSP block (`make sim` in `Test/`) |
+| `gds/demo_8x8_verilog/` | 8x8 fabric that FABulous CI hardens and simulates at gate level. An overlay, not a full project: copy it over a project from `FABulous create-project` |
 
 ## Running tests locally
 

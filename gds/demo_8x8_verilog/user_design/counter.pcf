@@ -1,0 +1,12 @@
+set_io rst      X0Y1/A
+set_io en       X0Y1/B
+set_io count[0] X0Y2/A
+set_io count[1] X0Y2/B
+set_io count[2] X0Y3/A
+set_io count[3] X0Y3/B
+set_io count[4] X0Y4/A
+set_io count[5] X0Y4/B
+set_io count[6] X0Y5/A
+set_io count[7] X0Y5/B
+set_io count[8] X0Y6/A
+set_io count[9] X0Y6/B
